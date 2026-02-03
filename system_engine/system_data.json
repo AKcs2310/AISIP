@@ -1,0 +1,6 @@
+{
+  "cpu_usage": 8.63062,
+  "memory_usage": 4863.96,
+  "total_processes": 408,
+  "top_processes": "PID: 1, Name:systemd, Memory:   14740 kB\nPID: 2, Name:kthreadd, Memory:\nPID: 3, Name:pool_workqueue_release, Memory:\nPID: 4, Name:kworker/R-rcu_gp, Memory:\nPID: 5, Name:kworker/R-sync_wq, Memory:\n"
+}

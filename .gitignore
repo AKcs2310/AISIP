@@ -1,0 +1,16 @@
+# Python
+venv/
+__pycache__/
+*.pyc
+
+# Binaries
+system_engine/system_monitor
+
+# Logs & temp
+*.log
+
+# OS
+.DS_Store
+
+# Model/Data (optional)
+ai_engine/dataset.csv

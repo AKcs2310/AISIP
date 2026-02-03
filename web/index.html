@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<title>AI System Intelligence Dashboard</title>
+
+<!-- Chart.js -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<style>
+body {
+    margin: 0;
+    font-family: "Segoe UI", Arial, sans-serif;
+    background: radial-gradient(circle at top, #0b1220, #020617);
+    color: #e5e7eb;
+}
+
+header {
+    text-align: center;
+    padding: 25px;
+    font-size: 26px;
+    font-weight: bold;
+    letter-spacing: 1px;
+}
+
+#status {
+    margin-top: 10px;
+    font-size: 18px;
+}
+
+.dashboard {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    grid-gap: 20px;
+    padding: 20px;
+}
+
+.card {
+    background: linear-gradient(145deg, #020617, #0b1220);
+    border-radius: 15px;
+    padding: 15px;
+    box-shadow: 0 0 25px rgba(0, 255, 255, 0.1);
+}
+
+.card h2 {
+    margin-top: 0;
+    color: #38bdf8;
+}
+
+pre {
+    white-space: pre-wrap;
+    word-wrap: break-word;
+    font-size: 14px;
+}
+
+footer {
+    text-align: center;
+    padding: 10px;
+    font-size: 12px;
+    color: #94a3b8;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    AI System Intelligence Dashboard
+    <div id="status">🟡 AI Status: Loading...</div>
+</header>
+
+<div class="dashboard">
+    <div class="card">
+        <h2>CPU Usage (%)</h2>
+        <canvas id="cpuChart"></canvas>
+    </div>
+
+    <div class="card">
+        <h2>Memory Usage (MB)</h2>
+        <canvas id="memChart"></canvas>
+    </div>
+
+    <div class="card">
+        <h2>System Info</h2>
+        <pre id="sysinfo">Loading system info...</pre>
+    </div>
+
+    <div class="card">
+        <h2>Top Processes</h2>
+        <pre id="procs">Loading process list...</pre>
+    </div>
+</div>
+
+<footer>
+    AI-Driven Linux System Intelligence Platform • Kernel + ML + Web Stack
+</footer>
+
+<script>
+const API_BASE = "http://127.0.0.1:8000";
+
+const cpuCtx = document.getElementById("cpuChart").getContext("2d");
+const memCtx = document.getElementById("memChart").getContext("2d");
+
+const cpuChart = new Chart(cpuCtx, {
+    type: "line",
+    data: {
+        labels: [],
+        datasets: [{
+            label: "CPU %",
+            data: [],
+            borderColor: "#22d3ee",
+            backgroundColor: "rgba(34, 211, 238, 0.1)",
+            tension: 0.4,
+            fill: true
+        }]
+    },
+    options: {
+        responsive: true,
+        scales: {
+            y: { min: 0, max: 100 }
+        }
+    }
+});
+
+const memChart = new Chart(memCtx, {
+    type: "line",
+    data: {
+        labels: [],
+        datasets: [{
+            label: "Memory (MB)",
+            data: [],
+            borderColor: "#f59e0b",
+            backgroundColor: "rgba(245, 158, 11, 0.1)",
+            tension: 0.4,
+            fill: true
+        }]
+    },
+    options: {
+        responsive: true
+    }
+});
+
+async function refresh() {
+    try {
+        const sys = await fetch(`${API_BASE}/system`).then(r => r.json());
+        const pred = await fetch(`${API_BASE}/prediction`).then(r => r.json());
+
+        const time = new Date().toLocaleTimeString();
+
+        // Update charts
+        cpuChart.data.labels.push(time);
+        cpuChart.data.datasets[0].data.push(sys.cpu_usage);
+
+        memChart.data.labels.push(time);
+        memChart.data.datasets[0].data.push(sys.memory_usage);
+
+        if (cpuChart.data.labels.length > 15) {
+            cpuChart.data.labels.shift();
+            cpuChart.data.datasets[0].data.shift();
+            memChart.data.labels.shift();
+            memChart.data.datasets[0].data.shift();
+        }
+
+        cpuChart.update();
+        memChart.update();
+
+        // Update system info
+        document.getElementById("sysinfo").textContent =
+            "CPU Usage: " + sys.cpu_usage.toFixed(2) + " %\n" +
+            "Memory Usage: " + sys.memory_usage.toFixed(0) + " MB\n" +
+            "Total Processes: " + sys.total_processes;
+
+        document.getElementById("procs").textContent =
+            sys.top_processes;
+
+        // AI Status
+        const status = document.getElementById("status");
+        if (pred.risk === 1) {
+            status.textContent = "🔴 AI Status: HIGH LOAD RISK";
+            status.style.color = "red";
+        } else {
+            status.textContent = "🟢 AI Status: System Normal";
+            status.style.color = "lime";
+        }
+
+    } catch (err) {
+        console.error(err);
+    }
+}
+
+// Refresh every 2 seconds
+setInterval(refresh, 2000);
+refresh();
+</script>
+
+</body>
+</html>
